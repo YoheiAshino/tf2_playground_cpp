@@ -26,8 +26,12 @@ endif()
 add_executable(odom_base_broadcaster src/odom_base_broadcaster.cpp)
 ament_target_dependencies(odom_base_broadcaster rclcpp tf2_ros geometry_msgs)
 
+add_executable(tf_listener src/tf_listener.cpp)
+ament_target_dependencies(tf_listener rclcpp tf2 tf2_ros geometry_msgs)
+
 install(TARGETS
   odom_base_broadcaster
+  tf_listener
   DESTINATION lib/${PROJECT_NAME})
 
 ament_package()

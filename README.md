@@ -91,3 +91,75 @@ map
 の階層構造を作ることができる。
 
 ---
+
+---
+
+## tf2 Listener（Transformの取得側）
+
+### 概要
+
+このノードは、tf2を使用して transform を「取得する側」の実装例です。
+
+以下のクラスを使用しています：
+
+- `tf2_ros::Buffer`
+- `tf2_ros::TransformListener`
+- `lookupTransform()`
+
+このノードでは、次の transform を取得しています：
+
+map -> base_link
+
+
+ただし実際に publish されているのは：
+
+
+
+map -> odom （static）
+odom -> base_link（dynamic）
+
+
+です。
+
+---
+
+### 重要なポイント
+
+tf2 は内部で transform を自動的に合成します。
+
+map -> odom -> base_link
+
+というチェーンが存在するため、
+
+lookupTransform("map", "base_link", ...)
+
+を呼び出すだけで、合成済みの transform を取得できます。
+
+開発者が手動で transform をつなぐ必要はありません。
+
+---
+
+### 実行時に確認できること
+
+- Translation.x が時間とともに増加する
+- yaw回転により quaternion の z と w が変化する
+- `TimePointZero` を指定することで「最新の transform」を取得できる
+
+---
+
+### 設計理解
+
+この構成では：
+
+map -> odom -> base_link
+
+
+という階層構造を持ちます。
+
+- `odom -> base_link` は滑らか（制御向き）
+- `map -> base_link` はグローバル整合（ナビ向き）
+- SLAMは `map -> odom` を更新する
+
+この分離により、
+
+「滑らかさ」と「正確さ」を両立できる設計になっています。
