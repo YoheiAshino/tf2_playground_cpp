@@ -25,9 +25,15 @@ private:
   void on_timer()
   {
     try {
-      // 最新の transform を取得（TimePointZero = latest）
+
+      // 過去の transform を取得（past_time = latest - 20.0s）
+      rclcpp::Time past_time = this->get_clock()->now() - rclcpp::Duration::from_seconds(20.0);
       geometry_msgs::msg::TransformStamped t =
-        buffer_.lookupTransform("map", "base_link", tf2::TimePointZero);
+        buffer_.lookupTransform("map", "base_link", past_time);
+
+      // 最新の transform を取得（TimePointZero = latest）
+      //geometry_msgs::msg::TransformStamped t =
+      //  buffer_.lookupTransform("map", "base_link", tf2::TimePointZero);
 
       const auto & tr = t.transform.translation;
       const auto & rot = t.transform.rotation;

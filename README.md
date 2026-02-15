@@ -163,3 +163,17 @@ map -> odom -> base_link
 この分離により、
 
 「滑らかさ」と「正確さ」を両立できる設計になっています。
+
+## Time-aware transforms and extrapolation
+
+tf2 は transform を時間付きで保持するが、履歴は無限ではなく有限（例：~10秒）である。
+
+過去 20 秒の transform を要求すると、バッファにその時刻のデータが存在せず、
+
+`Lookup would require extrapolation into the past`
+
+が発生した。ログには「要求時刻」と「保持している最古の時刻」が表示され、
+今回の環境では約10秒分の履歴しか保持していないことが確認できた。
+
+→ tf2 は “座標変換” ではなく “時間付きの transform データベース” であり、
+範囲外の時刻は推測（外挿）になるため例外として扱われる。
